@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>모바일 FPS 감도 추천기</title>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#f6f5f2;--card:#fff;--tx:#1b1b1f;--mut:#6b6b73;--ac:#e2384b;--bd:#e4e2dc;--bar:#ececf0}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121215;--card:#1c1c21;--tx:#f1f1f3;--mut:#9a9aa4;--ac:#ff5468;--bd:#2c2c33;--bar:#2a2a31}}
+:root[data-theme="dark"]{--bg:#121215;--card:#1c1c21;--tx:#f1f1f3;--mut:#9a9aa4;--ac:#ff5468;--bd:#2c2c33;--bar:#2a2a31}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;line-height:1.5}
+main{max-width:480px;margin:0 auto;padding:20px 16px 40px}
+h1{font-size:22px;margin:0 0 4px}
+.sub{color:var(--mut);font-size:14px;margin:0 0 20px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:16px;margin-bottom:14px}
+.q{font-weight:600;font-size:15px;margin:0 0 10px}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opts button{flex:1 1 auto;min-width:30%;padding:11px 8px;border:1px solid var(--bd);background:transparent;color:var(--tx);border-radius:10px;font-size:14px;cursor:pointer}
+.opts button.on{background:var(--ac);border-color:var(--ac);color:#fff;font-weight:600}
+.go{width:100%;padding:15px;border:0;border-radius:12px;background:var(--ac);color:#fff;font-size:16px;font-weight:700;cursor:pointer}
+.sh{width:100%;margin-top:10px;padding:14px;border:1px solid var(--ac);border-radius:12px;background:transparent;color:var(--ac);font-size:15px;font-weight:700;cursor:pointer}
+#shmsg{font-size:13px;color:var(--mut);margin-top:8px;word-break:break-all;text-align:center}
+.sec{font-size:13px;font-weight:700;color:var(--ac);margin:4px 0 10px}
+.row{margin:0 0 14px}
+.row .t{display:flex;justify-content:space-between;gap:10px;font-size:14px}
+.row .t b{font-size:15px;text-align:right}
+.zh{color:var(--mut);font-size:12px}
+.bar{height:8px;border-radius:4px;background:var(--bar);margin-top:6px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ac);border-radius:4px}
+.note{font-size:13px;color:var(--mut)}
+ul{margin:6px 0 0;padding-left:18px;font-size:14px}
+.hide{display:none}
+</style>
+</head>
+<body>
+<main>
+<h1>🎯 감도 추천기</h1>
+<p class="sub">게임 설정 화면의 항목 그대로 시작값을 알려줘요.</p>
+
+<div class="card"><p class="q">기기</p><div class="opts" data-k="dev">
+<button data-v="small">작은 폰</button><button data-v="large" class="on">큰 폰</button><button data-v="tab">태블릿</button></div></div>
+
+<div class="card"><p class="q">손가락 방식</p><div class="opts" data-k="fin">
+<button data-v="2">2손가락</button><button data-v="3" class="on">3손가락</button><button data-v="4">4손가락</button><button data-v="5">5손가락</button><button data-v="6">6손가락</button></div></div>
+
+<div class="card"><p class="q">자이로 사용</p><div class="opts" data-k="gyro">
+<button data-v="no" class="on">사용 안 함</button><button data-v="yes">사용</button></div></div>
+
+<div class="card"><p class="q">플레이 스타일</p><div class="opts" data-k="sty">
+<button data-v="D" class="on">타격대</button><button data-v="I">척후대</button><button data-v="C">연막</button><button data-v="S">감시자</button></div></div>
+
+<div class="card"><p class="q">지금 에임 문제</p><div class="opts" data-k="prob">
+<button data-v="over">자꾸 지나쳐요</button><button data-v="none" class="on">딱히 없어요</button><button data-v="under">못 따라가요</button></div></div>
+
+<button class="go" id="go">추천 받기</button>
+
+<div id="res" class="hide" style="margin-top:14px">
+<div class="card" id="bars"></div>
+<div class="card"><p class="q">HUD 배치 팁</p><ul id="hud"></ul></div>
+<div class="card"><p class="q">맞추는 방법</p>
+<ul>
+<li>사격장에서 봇 10마리를 쏘며 시작값을 확인해요.</li>
+<li>지나치면 −5, 못 따라가면 +5씩만 조정해요.</li>
+<li>최소 3일은 같은 값으로 연습한 뒤 바꿔요.</li>
+</ul>
+<p class="note" style="margin-top:10px">수치는 정답이 아닌 출발점이에요.</p></div>
+</div>
+
+<button class="sh" id="sh">📬 친구에게 공유하기</button>
+<div id="shmsg"></div>
+</main>
+<script>
+var S={dev:"large",fin:"3",gyro:"no",sty:"D",prob:"none"};
+var RO={D:4,I:1,C:-2,S:-3},RN={D:"타격대",I:"척후대",C:"연막",S:"감시자"},AC={D:110,I:100,C:90,S:80};
+var LAST="",LINK="https://jeongimji823-web.github.io/sens/";
+document.querySelectorAll(".opts").forEach(function(g){
+ g.addEventListener("click",function(e){
+  var b=e.target.closest("button");if(!b)return;
+  g.querySelectorAll("button").forEach(function(x){x.classList.remove("on")});
+  b.classList.add("on");S[g.dataset.k]=b.dataset.v;
+ });
+});
+function cl(n){return Math.max(10,Math.min(80,Math.round(n)))}
+function R(ko,zh,val,d,pct){
+ return '<div class="row"><div class="t"><span>'+ko+'<br><span class="zh">'+zh+'</span></span><b>'+val+'</b></div>'+
+ (pct?'<div class="bar"><i style="width:'+pct+'%"></i></div>':'')+(d?'<div class="note">'+d+'</div>':'')+'</div>';
+}
+document.getElementById("go").onclick=function(){
+ var base={small:36,large:33,tab:28}[S.dev];
+ base+={"2":2,"3":0,"4":-2,"5":-3,"6":-4}[S.fin];
+ base+=RO[S.sty];
+ base+={over:-5,none:0,under:5}[S.prob];
+ var g=S.gyro==="yes";if(g)base-=5;
+ var v=cl(base);
+ var acc=(S.sty==="D"||S.sty==="I")&&Number(S.fin)<=4;
+ var h='<div class="sec">총체 설정 (总体设置)</div>';
+ h+=R("감도 방안","灵敏度方案","커스텀 (自定义方案)","직접 값을 정하는 방식이에요");
+ h+=R("시점 전환 모드","镜头转向模式",acc?"속도 가속 (速度加速)":"고정 속도 (固定速度)",acc?"빠른 회전이 많은 스타일에 잘 맞아요":"움직임이 일정해서 에임 습관 만들기 좋아요");
+ if(acc)h+=R("가속도 설정","加速度设置",AC[S.sty]+"%","추천(推荐) 표시 근처에서 시작해서 조금씩 바꿔요");
+ h+=R("방향 보조","转向辅助","켜기 (开启)","");
+ h+='<div class="sec" style="margin-top:18px">화면 스와이프 감도 (滑屏灵敏度)</div>';
+ h+=R("감도 일괄 조정","灵敏度一键调节","켜기 · "+v+"%","가로 감도를 한 번에 맞춰요",v);
+ h+=R("발사 시 시점 감도 공유","开火复用镜头灵敏度","켜기 (开启)","쏘는 중에도 같은 감도라 손에 익기 쉬워요");
+ h+=R("수직 감도 (Y축)","垂直灵敏度",v+"%","일괄 조정을 켜면 가로와 같이 맞춰져요. 위아래가 너무 빠르면 −5",v);
+ document.getElementById("bars").innerHTML=h;
+ LAST="내 추천 감도 - "+RN[S.sty]+", 스와이프 감도 "+v+"%";
+ var t=[];
+ if(S.fin==="2")t.push("발사 버튼을 왼쪽 엄지 닿는 곳에 두고, 이동과 조준을 번갈아 써요.");
+ if(S.fin==="3")t.push("오른손 검지로 발사, 엄지로 조준하는 배치가 가장 흔해요.");
+ if(S.fin==="4")t.push("양손 검지를 발사/스킬에 쓰고, 엄지는 이동과 조준에 집중해요.");
+ if(S.fin==="5")t.push("4손가락 배치에 한 손가락을 더해 스킬이나 점프/앉기를 따로 맡겨요. 한 번에 하나씩 익혀요.");
+ if(S.fin==="6")t.push("양손 중지/약지까지 써서 스킬 버튼을 분산해요. 감도는 낮게 두고 버튼 간격을 넉넉히 잡아요.");
+ t.push(RN[S.sty]+" 스타일은 "+({D:"빠른 교전이 많아 스킬과 발사 버튼을 가깝게 두면 좋아요.",I:"스킬 사용이 잦아서 스킬 버튼을 엄지 가까이에 두면 좋아요.",C:"스킬 조작이 많아서 스킬 버튼 크기를 키우면 좋아요.",S:"각도 유지가 중요해서 조준 영역을 넓게 확보하면 좋아요."})[S.sty]);
+ t.push("발사 버튼은 조준 영역과 겹치지 않게 약간 바깥쪽에 둬요.");
+ if(S.dev==="tab")t.push("화면이 크니 버튼을 모서리가 아닌 엄지가 편한 안쪽으로 모아요.");
+ if(S.dev==="small")t.push("버튼 크기를 크게 잡아 오터치를 줄여요.");
+ document.getElementById("hud").innerHTML=t.map(function(x){return"<li>"+x+"</li>"}).join("");
+ var r=document.getElementById("res");r.classList.remove("hide");r.scrollIntoView({behavior:"smooth"});
+};
+document.getElementById("sh").onclick=function(){
+ var txt=(LAST||"모바일 FPS 감도 추천기")+"\n"+LINK,m=document.getElementById("shmsg");
+ function manual(){m.textContent="아래 내용을 길게 눌러 복사해요: "+txt}
+ if(navigator.share){navigator.share({title:"감도 추천기",text:txt}).catch(function(){})}
+ else if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(function(){m.textContent="복사됐어요! 친구에게 붙여넣어 보내세요."}).catch(manual)}
+ else{manual()}
+};
+</script>
+</body>
+</html>
